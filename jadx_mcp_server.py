@@ -11,6 +11,7 @@ See the file 'LICENSE' for copying permission
 
 import argparse
 import sys
+import os
 from fastmcp import FastMCP
 from src.banner import jadx_mcp_server_banner
 from src.server import config, tools
@@ -299,9 +300,14 @@ def main():
             args.jadx_port,
         )
 
-    print("Testing JADX AI MCP Plugin connectivity...")
-    result = config.health_ping()
-    print(f"Health check result: {result}")
+    # Skip health check in test mode
+    skip_health_check = os.getenv("SKIP_JADX_HEALTH_CHECK", "false").lower() == "true"
+    if skip_health_check:
+        print("Skipping JADX AI MCP Plugin connectivity check (test mode)")
+    else:
+        print("Testing JADX AI MCP Plugin connectivity...")
+        result = config.health_ping()
+        print(f"Health check result: {result}")
 
     # Run Server
     if args.http:
